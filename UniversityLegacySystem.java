@@ -13,15 +13,15 @@ interface UniversityEntityOperations {
 }
 
 class RegularUndergrad implements UniversityEntityOperations {
-    // Exposed public fields (No encapsulation)
-    public String id;
-    public String fullName;
-    public String program;
-    public ArrayList<String> courses = new ArrayList<>();
-    public int totalUnits = 0;
-    public double balance = 0.0;
-    public double discountRate = 0.0;
-    public boolean cleared = false;
+    // Exposed public fields (No encapsulation) //fixed
+    protected String id;
+    protected String fullName;
+    protected String program;
+    private ArrayList<String> courses = new ArrayList<>();
+    private int totalUnits = 0;
+    private double balance = 0.0;
+    private double discountRate = 0.0;
+    private boolean cleared = false;
 
     public RegularUndergrad(String id, String fullName, String program) {
         this.id = id;
@@ -108,11 +108,11 @@ class GraduateStudent implements UniversityEntityOperations {
     public String id;
     public String fullName;
     public String thesisTopic;
-    public ArrayList<String> courses = new ArrayList<>();
-    public int totalUnits = 0;
-    public double balance = 0.0;
-    public double researchGrant = 0.0;
-    public boolean cleared = false;
+    private ArrayList<String> courses = new ArrayList<>();
+    private int totalUnits = 0;
+    private double balance = 0.0;
+    private double researchGrant = 0.0;
+    private boolean cleared = false;
 
     public GraduateStudent(String id, String fullName, String thesisTopic) {
         this.id = id;
@@ -195,14 +195,14 @@ class GraduateStudent implements UniversityEntityOperations {
 }
 
 class InternationalExchangeStudent implements UniversityEntityOperations {
-    public String id;
-    public String fullName;
-    public String homeUniversity;
-    public String visaStatus;
-    public ArrayList<String> courses = new ArrayList<>();
-    public int totalUnits = 0;
-    public double balance = 0.0;
-    public boolean cleared = false;
+    protected String id;
+    protected String fullName;
+    protected String homeUniversity;
+    protected String visaStatus;
+    private ArrayList<String> courses = new ArrayList<>();
+    private int totalUnits = 0;
+    private double balance = 0.0;
+    private boolean cleared = false;
 
     public InternationalExchangeStudent(String id, String fullName, String homeUniversity, String visaStatus) {
         this.id = id;
@@ -271,14 +271,14 @@ class InternationalExchangeStudent implements UniversityEntityOperations {
 }
 
 class TeachingAssistant implements UniversityEntityOperations {
-    public String id;
-    public String fullName;
-    public String assignedCourse;
-    public ArrayList<String> enrolledCourses = new ArrayList<>();
-    public int units = 0;
-    public double tuitionBalance = 0.0;
-    public double monthlyStipend = 18000.0;
-    public boolean cleared = false;
+    protected String id;
+    protected String fullName;
+    protected String assignedCourse;
+    private ArrayList<String> enrolledCourses = new ArrayList<>();
+    private int units = 0;
+    private double tuitionBalance = 0.0;
+    protected double monthlyStipend = 18000.0;
+    private boolean cleared = false;
 
     public TeachingAssistant(String id, String fullName, String assignedCourse) {
         this.id = id;
@@ -344,8 +344,8 @@ class ExternalAuditor implements UniversityEntityOperations {
     public String id;
     public String fullName;
     public String organization;
-    public ArrayList<String> auditedCourses = new ArrayList<>();
-    public double flatFeeBalance = 0.0;
+    private ArrayList<String> auditedCourses = new ArrayList<>();
+    private double flatFeeBalance = 0.0;
 
     public ExternalAuditor(String id, String fullName, String organization) {
         this.id = id;
