@@ -560,41 +560,53 @@ public class UniversityLegacySystem {
                     }
                     break;
                     
-                case "7":
-                    System.out.print("Enter Record Index to modify special attribute: ");
-                    int idx = Integer.parseInt(scanner.nextLine());
-                    UniversityEntityOperations target = database.get(idx);
-    
+                 case "7":
+                    UniversityEntityOperations target = selectEntity();
+                    if (target == null) {
+                        break;
+                    }
+
                     System.out.println("1. Update Thesis Topic (Grad Only)");
                     System.out.println("2. Update Visa Status (Exchange Only)");
                     System.out.println("3. Update Stipend Amount (TA Only)");
                     String sub = scanner.nextLine();
-    
+
                     if (sub.equals("1")) {
-                        GraduateStudent grad = (GraduateStudent) target;
-                        System.out.print("New Thesis Topic: ");
-                        grad.thesisTopic = scanner.nextLine();
-                        System.out.println("Updated successfully.");
+                        if (target instanceof GraduateStudent grad) {
+                            System.out.print("New Thesis Topic: ");
+                            grad.thesisTopic = scanner.nextLine();
+                            System.out.println("Updated successfully.");
+                        } else {
+                            System.out.println("The selected record is not a Graduate Student.");
+                        }
                     } else if (sub.equals("2")) {
-                        InternationalExchangeStudent ex = (InternationalExchangeStudent) target;
-                        System.out.print("New Visa Status: ");
-                        ex.visaStatus = scanner.nextLine();
-                        System.out.println("Updated successfully.");
+                        if (target instanceof InternationalExchangeStudent ex) {
+                            System.out.print("New Visa Status: ");
+                            ex.visaStatus = scanner.nextLine();
+                            System.out.println("Updated successfully.");
+                        } else {
+                            System.out.println("The selected record is not an International Exchange Student.");
+                        }
                     } else if (sub.equals("3")) {
-                        TeachingAssistant ta = (TeachingAssistant) target;
-                        System.out.print("New Monthly Stipend: ");
-                        ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
-                        System.out.println("Updated successfully.");
+                        if (target instanceof TeachingAssistant ta) {
+                            System.out.print("New Monthly Stipend: ");
+                            ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
+                            System.out.println("Updated successfully.");
+                        } else {
+                            System.out.println("The selected record is not a Teaching Assistant.");
+                        }
+                    } else {
+                        System.out.println("Invalid option.");
                     }
                     break;
                     
                 case "0":
                     running = false;
-                    System.out.println("Shutting down University Legacy System...");
+                    System.out.println("Shutting down University Legacy System.");
                     break;
                     
                 default:
-                    System.out.println("Invalid option.");
+                    System.out.println("Invalid option");
                 } // switch case
                 
         } // while running
