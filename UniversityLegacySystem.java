@@ -436,7 +436,7 @@ public class UniversityLegacySystem {
                 case "1":
                 for (int i = 0; i < database.size(); i++) {
                     UniversityEntityOperations entity = database.get(i);
-                    // Naive downcasting without instanceof checks in unsafe paths or repetitive type checks
+                    // Naive downcasting without instanceof checks in unsafe paths or repetitive type checks 
                     if (entity instanceof RegularUndergrad) {
                         RegularUndergrad u = (RegularUndergrad) entity;
                         System.out.println(i + ": [UNDERGRAD] " + u.id + " - " + u.fullName + " (" + u.program + ")");
@@ -474,44 +474,44 @@ public class UniversityLegacySystem {
                             break;
                         
                         case "2":
-                        System.out.print("Enter Thesis Topic: ");
-                        String topic = scanner.nextLine();
-                        GraduateStudent g = new GraduateStudent(id, name, topic);
-                        g.registerToSystem();
-                        database.add(g);
-                        break;
+                            System.out.print("Enter Thesis Topic: ");
+                            String topic = scanner.nextLine();
+                            GraduateStudent g = new GraduateStudent(id, name, topic);
+                            g.registerToSystem();
+                            database.add(g);
+                            break;
                         
                         case "3":
-                        System.out.print("Enter Home University: ");
-                        String uni = scanner.nextLine();
-                        System.out.print("Enter Visa Status (ACTIVE/EXPIRED): ");
-                        String visa = scanner.nextLine();
-                        InternationalExchangeStudent ex = new InternationalExchangeStudent(id, name, uni, visa);
-                        ex.registerToSystem();
-                        database.add(ex);
-                        break;
+                            System.out.print("Enter Home University: ");
+                            String uni = scanner.nextLine();
+                            System.out.print("Enter Visa Status (ACTIVE/EXPIRED): ");
+                            String visa = scanner.nextLine();
+                            InternationalExchangeStudent ex = new InternationalExchangeStudent(id, name, uni, visa);
+                            ex.registerToSystem();
+                            database.add(ex);
+                            break;
                         
                         case "4":
-                        System.out.print("Enter Assigned Course to Assist: ");
-                        String course = scanner.nextLine();
-                        TeachingAssistant ta = new TeachingAssistant(id, name, course);
-                        ta.registerToSystem();
-                        database.add(ta);
-                        break;
+                            System.out.print("Enter Assigned Course to Assist: ");
+                            String course = scanner.nextLine();
+                            TeachingAssistant ta = new TeachingAssistant(id, name, course);
+                            ta.registerToSystem();
+                            database.add(ta);
+                            break;
                         
                         case "5":
-                        System.out.print("Enter External Organization: ");
-                        String org = scanner.nextLine();
-                        ExternalAuditor au = new ExternalAuditor(id, name, org);
-                        au.registerToSystem();
-                        database.add(au);
-                        break;
+                            System.out.print("Enter External Organization: ");
+                            String org = scanner.nextLine();
+                            ExternalAuditor au = new ExternalAuditor(id, name, org);
+                            au.registerToSystem();
+                            database.add(au);
+                            break;
                         
                         case "0": // added this in case the choice is "0"
                             System.out.println("[ERROR] Unknown type.");
-                            
+                        
                         default:
-                        System.out.println("[ERROR] Unknown type.");
+                            System.out.println("[ERROR] Unknown type.");
                     }
                     break;
                     
@@ -547,7 +547,7 @@ public class UniversityLegacySystem {
                     break;
                     
                 case "5":
-                    entity = selectEntity(); //removed data type
+                    entity = selectEntity(); //removed data type bc repeptetive
                     if (entity != null) {
                         System.out.print("Enter Payment Amount (PHP): ");
                         double amt = Double.parseDouble(scanner.nextLine());
@@ -563,53 +563,47 @@ public class UniversityLegacySystem {
                     }
                     break;
                     
-                 case "7":
-                    UniversityEntityOperations target = selectEntity();
-                    if (target == null) {
-                        break;
-                    }
-
+                case "7":
+                    System.out.print("Enter Record Index to modify special attribute: ");
+                    int idx = Integer.parseInt(scanner.nextLine());
+                    UniversityEntityOperations target = database.get(idx);
+    
                     System.out.println("1. Update Thesis Topic (Grad Only)");
                     System.out.println("2. Update Visa Status (Exchange Only)");
                     System.out.println("3. Update Stipend Amount (TA Only)");
                     String sub = scanner.nextLine();
-
-                    if (sub.equals("1")) {
-                        if (target instanceof GraduateStudent grad) {
+    
+                    switch (sub.equals) { 
+                        case "1":
+                            GraduateStudent grad = (GraduateStudent) target;
                             System.out.print("New Thesis Topic: ");
                             grad.thesisTopic = scanner.nextLine();
                             System.out.println("Updated successfully.");
-                        } else {
-                            System.out.println("The selected record is not a Graduate Student.");
-                        }
-                    } else if (sub.equals("2")) {
-                        if (target instanceof InternationalExchangeStudent ex) {
+                            break;
+                        case "2":
+                            InternationalExchangeStudent ex = (InternationalExchangeStudent) target;
                             System.out.print("New Visa Status: ");
                             ex.visaStatus = scanner.nextLine();
                             System.out.println("Updated successfully.");
-                        } else {
-                            System.out.println("The selected record is not an International Exchange Student.");
-                        }
-                    } else if (sub.equals("3")) {
-                        if (target instanceof TeachingAssistant ta) {
+                            break;
+                        case "3":
+                            TeachingAssistant ta = (TeachingAssistant) target;
                             System.out.print("New Monthly Stipend: ");
                             ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
                             System.out.println("Updated successfully.");
-                        } else {
-                            System.out.println("The selected record is not a Teaching Assistant.");
-                        }
-                    } else {
-                        System.out.println("Invalid option.");
+                            break;
+                        default:
+                            System.out.println("[ERROR] Invalid option.");
                     }
                     break;
                     
                 case "0":
                     running = false;
-                    System.out.println("Shutting down University Legacy System.");
+                    System.out.println("Shutting down University Legacy System...");
                     break;
                     
                 default:
-                    System.out.println("Invalid option");
+                    System.out.println("Invalid option.");
                 } // switch case
                 
         } // while running
