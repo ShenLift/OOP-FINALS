@@ -573,7 +573,7 @@ public class UniversityLegacySystem {
                     System.out.println("3. Update Stipend Amount (TA Only)");
                     String sub = scanner.nextLine();
     
-                    switch (sub.equals) { 
+                    switch (sub) {
                         case "1":
                             GraduateStudent grad = (GraduateStudent) target;
                             System.out.print("New Thesis Topic: ");
