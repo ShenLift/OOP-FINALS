@@ -582,7 +582,9 @@ public class UniversityLegacySystem {
                         entity.approveClearance();
                     }
                     break;
+           
                     
+                //reads idx and calls database.get(idx) directly instead of using selectEntity()
                 case "7":
                     UniversityEntityOperations target = selectEntity();
                     if (target == null) {
@@ -594,28 +596,40 @@ public class UniversityLegacySystem {
                     System.out.println("3. Update Stipend Amount (TA Only)");
                     String sub = scanner.nextLine();
     
+
+                    //checks whether target actually is the correct type before downcasting and updating, preventing ClassCastException..
                     switch (sub) {
                         case "1":
-                            GraduateStudent grad = (GraduateStudent) target;
-                            System.out.print("New Thesis Topic: ");
-                            grad.thesisTopic = scanner.nextLine();
-                            System.out.println("Updated successfully.");
+                            if (target instanceof GraduateStudent grad) {
+                                System.out.print("New Thesis Topic: ");
+                                grad.thesisTopic = scanner.nextLine();
+                                System.out.println("Updated successfully.");
+                            } else {
+                                System.out.println("[ERROR] The selected record is not a Graduate Student.");
+                            }
                             break;
                         case "2":
-                            InternationalExchangeStudent ex = (InternationalExchangeStudent) target;
-                            System.out.print("New Visa Status: ");
-                            ex.visaStatus = scanner.nextLine();
-                            System.out.println("Updated successfully.");
+                            if (target instanceof InternationalExchangeStudent ex) {
+                                System.out.print("New Visa Status: ");
+                                ex.visaStatus = scanner.nextLine();
+                                System.out.println("Updated successfully.");
+                            } else {
+                                System.out.println("[ERROR] The selected record is not an International Exchange Student.");
+                            }
                             break;
                         case "3":
-                            TeachingAssistant ta = (TeachingAssistant) target;
-                            System.out.print("New Monthly Stipend: ");
-                            ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
-                            System.out.println("Updated successfully.");
+                            if (target instanceof TeachingAssistant ta) {
+                                System.out.print("New Monthly Stipend: ");
+                                ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
+                                System.out.println("Updated successfully.");
+                            } else {
+                                System.out.println("[ERROR] The selected record is not a Teaching Assistant.");
+                            }
                             break;
                         default:
                             System.out.println("[ERROR] Invalid option.");
                     }
+
                     break;
                     
                 case "0":
