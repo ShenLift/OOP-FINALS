@@ -341,9 +341,9 @@ class TeachingAssistant implements UniversityEntityOperations {
 }
 
 class ExternalAuditor implements UniversityEntityOperations {
-    public String id;
-    public String fullName;
-    public String organization;
+    protected String id;
+    protected String fullName;
+    protected String organization;
     private ArrayList<String> auditedCourses = new ArrayList<>();
     private double flatFeeBalance = 0.0;
 
@@ -432,10 +432,11 @@ public class UniversityLegacySystem {
             String choice = scanner.nextLine();
 
             // MASSIVE IF-ELSE BLOCKS & NAIVE DOWNCASTING EVERYWHERE
-            if (choice.equals("1")) {
+            switch(choice) {
+                case "1":
                 for (int i = 0; i < database.size(); i++) {
                     UniversityEntityOperations entity = database.get(i);
-                    // Naive downcasting without instanceof checks in unsafe paths or repetitive type checks
+                    // Naive downcasting without instanceof checks in unsafe paths or repetitive type checks 
                     if (entity instanceof RegularUndergrad) {
                         RegularUndergrad u = (RegularUndergrad) entity;
                         System.out.println(i + ": [UNDERGRAD] " + u.id + " - " + u.fullName + " (" + u.program + ")");
@@ -453,122 +454,159 @@ public class UniversityLegacySystem {
                         System.out.println(i + ": [AUDITOR] " + au.id + " - " + au.fullName + " (" + au.organization + ")");
                     }
                 }
-            } else if (choice.equals("2")) {
-                System.out.print("Type (1=Undergrad, 2=Grad, 3=Exchange, 4=TA, 5=Auditor): ");
-                String type = scanner.nextLine();
-                System.out.print("Enter ID: ");
-                String id = scanner.nextLine();
-                System.out.print("Enter Full Name: ");
-                String name = scanner.nextLine();
-
-                if (type.equals("1")) {
-                    System.out.print("Enter Degree Program: ");
-                    String prog = scanner.nextLine();
-                    RegularUndergrad u = new RegularUndergrad(id, name, prog);
-                    u.registerToSystem();
-                    database.add(u);
-                } else if (type.equals("2")) {
-                    System.out.print("Enter Thesis Topic: ");
-                    String topic = scanner.nextLine();
-                    GraduateStudent g = new GraduateStudent(id, name, topic);
-                    g.registerToSystem();
-                    database.add(g);
-                } else if (type.equals("3")) {
-                    System.out.print("Enter Home University: ");
-                    String uni = scanner.nextLine();
-                    System.out.print("Enter Visa Status (ACTIVE/EXPIRED): ");
-                    String visa = scanner.nextLine();
-                    InternationalExchangeStudent ex = new InternationalExchangeStudent(id, name, uni, visa);
-                    ex.registerToSystem();
-                    database.add(ex);
-                } else if (type.equals("4")) {
-                    System.out.print("Enter Assigned Course to Assist: ");
-                    String course = scanner.nextLine();
-                    TeachingAssistant ta = new TeachingAssistant(id, name, course);
-                    ta.registerToSystem();
-                    database.add(ta);
-                } else if (type.equals("5")) {
-                    System.out.print("Enter External Organization: ");
-                    String org = scanner.nextLine();
-                    ExternalAuditor au = new ExternalAuditor(id, name, org);
-                    au.registerToSystem();
-                    database.add(au);
-                } else {
-                    System.out.println("[ERROR] Unknown type.");
-                }
-            } else if (choice.equals("3")) {
-                UniversityEntityOperations entity = selectEntity();
-                if (entity != null) {
-                    System.out.print("Course Code (e.g., IT202): ");
-                    String code = scanner.nextLine();
-                    System.out.print("Units: ");
-                    int units = Integer.parseInt(scanner.nextLine());
-                    entity.enrollCourse(code, units);
-                }
-            } else if (choice.equals("4")) {
-                UniversityEntityOperations entity = selectEntity();
-                if (entity != null) {
-                    double initialDue = entity.calculateTuitionOrStipend();
-                    System.out.println("[ASSESSMENT] Initial Computed Amount: PHP " + initialDue);
-                    System.out.print("Apply Grant/Discount? (y/n): ");
-                    if (scanner.nextLine().equalsIgnoreCase("y")) {
-                        // Inconsistent parameter behavior exposed to caller!
-                        if (entity instanceof GraduateStudent) {
-                            System.out.print("Enter flat research grant in PHP: ");
-                        } else {
-                            System.out.print("Enter discount rate (e.g., 0.20 for 20%): ");
-                        }
-                        double val = Double.parseDouble(scanner.nextLine());
-                        entity.applyScholarshipOrGrant(val);
-                        System.out.println("[ASSESSMENT] Updated Amount: PHP " + entity.calculateTuitionOrStipend());
+                break;
+                
+                case "2":
+                    System.out.print("Type (1=Undergrad, 2=Grad, 3=Exchange, 4=TA, 5=Auditor): ");
+                    String type = scanner.nextLine();
+                    System.out.print("Enter ID: ");
+                    String id = scanner.nextLine();
+                    System.out.print("Enter Full Name: ");
+                    String name = scanner.nextLine();
+    
+                    switch (type) {
+                        case "1":
+                            System.out.print("Enter Degree Program: ");
+                            String prog = scanner.nextLine();
+                            RegularUndergrad u = new RegularUndergrad(id, name, prog);
+                            u.registerToSystem();
+                            database.add(u);
+                            break;
+                        
+                        case "2":
+                            System.out.print("Enter Thesis Topic: ");
+                            String topic = scanner.nextLine();
+                            GraduateStudent g = new GraduateStudent(id, name, topic);
+                            g.registerToSystem();
+                            database.add(g);
+                            break;
+                        
+                        case "3":
+                            System.out.print("Enter Home University: ");
+                            String uni = scanner.nextLine();
+                            System.out.print("Enter Visa Status (ACTIVE/EXPIRED): ");
+                            String visa = scanner.nextLine();
+                            InternationalExchangeStudent ex = new InternationalExchangeStudent(id, name, uni, visa);
+                            ex.registerToSystem();
+                            database.add(ex);
+                            break;
+                        
+                        case "4":
+                            System.out.print("Enter Assigned Course to Assist: ");
+                            String course = scanner.nextLine();
+                            TeachingAssistant ta = new TeachingAssistant(id, name, course);
+                            ta.registerToSystem();
+                            database.add(ta);
+                            break;
+                        
+                        case "5":
+                            System.out.print("Enter External Organization: ");
+                            String org = scanner.nextLine();
+                            ExternalAuditor au = new ExternalAuditor(id, name, org);
+                            au.registerToSystem();
+                            database.add(au);
+                            break;
+                        
+                        case "0": // added this in case the choice is "0"
+                            System.out.println("[ERROR] Unknown type.");
+                        
+                        default:
+                            System.out.println("[ERROR] Unknown type.");
                     }
-                }
-            } else if (choice.equals("5")) {
-                UniversityEntityOperations entity = selectEntity();
-                if (entity != null) {
-                    System.out.print("Enter Payment Amount (PHP): ");
-                    double amt = Double.parseDouble(scanner.nextLine());
-                    entity.processPayment(amt);
-                }
-            } else if (choice.equals("6")) {
-                UniversityEntityOperations entity = selectEntity();
-                if (entity != null) {
-                    entity.issueTranscriptOrRecord();
-                    entity.approveClearance();
-                }
-            } else if (choice.equals("7")) {
-                System.out.print("Enter Record Index to modify special attribute: ");
-                int idx = Integer.parseInt(scanner.nextLine());
-                UniversityEntityOperations target = database.get(idx);
-
-                System.out.println("1. Update Thesis Topic (Grad Only)");
-                System.out.println("2. Update Visa Status (Exchange Only)");
-                System.out.println("3. Update Stipend Amount (TA Only)");
-                String sub = scanner.nextLine();
-
-                if (sub.equals("1")) {
-                    GraduateStudent grad = (GraduateStudent) target;
-                    System.out.print("New Thesis Topic: ");
-                    grad.thesisTopic = scanner.nextLine();
-                    System.out.println("Updated successfully.");
-                } else if (sub.equals("2")) {
-                    InternationalExchangeStudent ex = (InternationalExchangeStudent) target;
-                    System.out.print("New Visa Status: ");
-                    ex.visaStatus = scanner.nextLine();
-                    System.out.println("Updated successfully.");
-                } else if (sub.equals("3")) {
-                    TeachingAssistant ta = (TeachingAssistant) target;
-                    System.out.print("New Monthly Stipend: ");
-                    ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
-                    System.out.println("Updated successfully.");
-                }
-            } else if (choice.equals("0")) {
-                running = false;
-                System.out.println("Shutting down University Legacy System...");
-            } else {
-                System.out.println("Invalid option.");
-            }
-        }
+                    break;
+                    
+                case "3":
+                    UniversityEntityOperations entity = selectEntity();
+                    if (entity != null) {
+                        System.out.print("Course Code (e.g., IT202): ");
+                        String code = scanner.nextLine();
+                        System.out.print("Units: ");
+                        int units = Integer.parseInt(scanner.nextLine());
+                        entity.enrollCourse(code, units);
+                    }
+                    break;
+                    
+                case "4":
+                    entity = selectEntity(); //removed data type
+                    if (entity != null) {
+                        double initialDue = entity.calculateTuitionOrStipend();
+                        System.out.println("[ASSESSMENT] Initial Computed Amount: PHP " + initialDue);
+                        System.out.print("Apply Grant/Discount? (y/n): ");
+                        if (scanner.nextLine().equalsIgnoreCase("y")) {
+                            // Inconsistent parameter behavior exposed to caller!
+                            if (entity instanceof GraduateStudent) {
+                                System.out.print("Enter flat research grant in PHP: ");
+                            } else {
+                                System.out.print("Enter discount rate (e.g., 0.20 for 20%): ");
+                            }
+                            double val = Double.parseDouble(scanner.nextLine());
+                            entity.applyScholarshipOrGrant(val);
+                            System.out.println("[ASSESSMENT] Updated Amount: PHP " + entity.calculateTuitionOrStipend());
+                        }
+                    }
+                    break;
+                    
+                case "5":
+                    entity = selectEntity(); //removed data type bc repeptetive
+                    if (entity != null) {
+                        System.out.print("Enter Payment Amount (PHP): ");
+                        double amt = Double.parseDouble(scanner.nextLine());
+                        entity.processPayment(amt);
+                    }
+                    break;
+                    
+                case "6":
+                    entity = selectEntity(); // removed data type
+                    if (entity != null) {
+                        entity.issueTranscriptOrRecord();
+                        entity.approveClearance();
+                    }
+                    break;
+                    
+                case "7":
+                    System.out.print("Enter Record Index to modify special attribute: ");
+                    int idx = Integer.parseInt(scanner.nextLine());
+                    UniversityEntityOperations target = database.get(idx);
+    
+                    System.out.println("1. Update Thesis Topic (Grad Only)");
+                    System.out.println("2. Update Visa Status (Exchange Only)");
+                    System.out.println("3. Update Stipend Amount (TA Only)");
+                    String sub = scanner.nextLine();
+    
+                    switch (sub.equals) { 
+                        case "1":
+                            GraduateStudent grad = (GraduateStudent) target;
+                            System.out.print("New Thesis Topic: ");
+                            grad.thesisTopic = scanner.nextLine();
+                            System.out.println("Updated successfully.");
+                            break;
+                        case "2":
+                            InternationalExchangeStudent ex = (InternationalExchangeStudent) target;
+                            System.out.print("New Visa Status: ");
+                            ex.visaStatus = scanner.nextLine();
+                            System.out.println("Updated successfully.");
+                            break;
+                        case "3":
+                            TeachingAssistant ta = (TeachingAssistant) target;
+                            System.out.print("New Monthly Stipend: ");
+                            ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
+                            System.out.println("Updated successfully.");
+                            break;
+                        default:
+                            System.out.println("[ERROR] Invalid option.");
+                    }
+                    break;
+                    
+                case "0":
+                    running = false;
+                    System.out.println("Shutting down University Legacy System...");
+                    break;
+                    
+                default:
+                    System.out.println("Invalid option.");
+                } // switch case
+                
+        } // while running
         scanner.close();
     }
 
