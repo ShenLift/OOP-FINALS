@@ -13,7 +13,7 @@ interface UniversityEntityOperations {
 }
 
 class RegularUndergrad implements UniversityEntityOperations {
-    // Exposed public fields (No encapsulation) //fixed
+    // Exposed public fields (No encapsulation)
     protected String id;
     protected String fullName;
     protected String program;
@@ -105,9 +105,9 @@ class RegularUndergrad implements UniversityEntityOperations {
 
 class GraduateStudent implements UniversityEntityOperations {
     // Exposed public fields duplicated from RegularUndergrad
-    public String id;
-    public String fullName;
-    public String thesisTopic;
+    protected String id;
+    protected String fullName;
+    protected String thesisTopic;
     private ArrayList<String> courses = new ArrayList<>();
     private int totalUnits = 0;
     private double balance = 0.0;
