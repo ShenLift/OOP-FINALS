@@ -507,6 +507,9 @@ public class UniversityLegacySystem {
                         database.add(au);
                         break;
                         
+                        case "0": // added this in case the choice is "0"
+                            System.out.println("[ERROR] Unknown type.");
+                            
                         default:
                         System.out.println("[ERROR] Unknown type.");
                     }
