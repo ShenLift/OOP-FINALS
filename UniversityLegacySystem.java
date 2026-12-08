@@ -564,9 +564,10 @@ public class UniversityLegacySystem {
                     break;
                     
                 case "7":
-                    System.out.print("Enter Record Index to modify special attribute: ");
-                    int idx = Integer.parseInt(scanner.nextLine());
-                    UniversityEntityOperations target = database.get(idx);
+                    UniversityEntityOperations target = selectEntity();
+                    if (target == null) {
+                        break;
+                    }
     
                     System.out.println("1. Update Thesis Topic (Grad Only)");
                     System.out.println("2. Update Visa Status (Exchange Only)");
