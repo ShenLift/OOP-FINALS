@@ -241,8 +241,15 @@ class InternationalExchangeStudent implements UniversityEntityOperations {
         return balance;
     }
 
+
+    // accepting negative/zero amounts, which can inflate the balance 
+    // added validation to prevent negative payments..
     @Override
     public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
         balance -= amount;
         System.out.println("[BILLING] Foreign wire/cash payment of PHP " + amount + ". Remaining: PHP " + balance);
     }
@@ -311,8 +318,15 @@ class TeachingAssistant implements UniversityEntityOperations {
         return tuitionBalance;
     }
 
+
+    // accepting negative/zero amounts, which can inflate the balance 
+    // added validation to prevent negative payments..
     @Override
     public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
         tuitionBalance -= amount;
         System.out.println("[BILLING] TA Ledger adjusted by PHP " + amount + ". Net Balance: PHP " + tuitionBalance);
     }
