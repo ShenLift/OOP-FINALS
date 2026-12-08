@@ -376,8 +376,14 @@ class ExternalAuditor implements UniversityEntityOperations {
         return flatFeeBalance;
     }
 
+    // accepting negative/zero amounts, which can inflate the balance 
+    // added validation to prevent negative payments..
     @Override
     public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
         flatFeeBalance -= amount;
         System.out.println("[BILLING] Audit fee paid: PHP " + amount + ". Remaining: PHP " + flatFeeBalance);
     }
