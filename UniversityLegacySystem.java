@@ -11,6 +11,7 @@ interface UniversityEntityOperations {
     void issueTranscriptOrRecord();
     void approveClearance();
     void displayBasicInformation();
+    
     default void updateSpecialAttribute(Scanner scanner) {
     System.out.println("[INFO] No special attributes available for this entity.");
     }
@@ -32,7 +33,7 @@ class RegularUndergrad implements UniversityEntityOperations {
         this.fullName = fullName;
         this.program = program;
     }
-
+ 
     @Override
     public void displayBasicInformation() {
         System.out.println("[UNDERGRAD] " + id
@@ -139,8 +140,7 @@ class GraduateStudent implements UniversityEntityOperations {
 
     @Override
     public void displayBasicInformation() {
-    System.out.println("[GRAD] " + id
-        + " - " + fullName + " (Thesis: " + thesisTopic + ")");
+        System.out.println("[GRADUATE] " + id + " - " + fullName + " | Thesis: " + thesisTopic);
     }
 
     @Override
@@ -277,8 +277,15 @@ class InternationalExchangeStudent implements UniversityEntityOperations {
         return balance;
     }
 
+
+    // accepting negative/zero amounts, which can inflate the balance 
+    // added validation to prevent negative payments..
     @Override
     public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
         balance -= amount;
         System.out.println("[BILLING] Foreign wire/cash payment of PHP " + amount + ". Remaining: PHP " + balance);
     }
@@ -360,8 +367,15 @@ class TeachingAssistant implements UniversityEntityOperations {
         return tuitionBalance;
     }
 
+
+    // accepting negative/zero amounts, which can inflate the balance 
+    // added validation to prevent negative payments..
     @Override
     public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
         tuitionBalance -= amount;
         System.out.println("[BILLING] TA Ledger adjusted by PHP " + amount + ". Net Balance: PHP " + tuitionBalance);
     }
@@ -431,8 +445,14 @@ class ExternalAuditor implements UniversityEntityOperations {
         return flatFeeBalance;
     }
 
+    // accepting negative/zero amounts, which can inflate the balance 
+    // added validation to prevent negative payments..
     @Override
     public void processPayment(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount.");
+            return;
+        }
         flatFeeBalance -= amount;
         System.out.println("[BILLING] Audit fee paid: PHP " + amount + ". Remaining: PHP " + flatFeeBalance);
     }
@@ -489,12 +509,13 @@ public class UniversityLegacySystem {
             // MASSIVE IF-ELSE BLOCKS & NAIVE DOWNCASTING EVERYWHERE
             switch(choice) {
                 case "1":
-                    for (int i = 0; i < database.size(); i++) {
-                         UniversityEntityOperations entity = database.get(i);
+                for (int i = 0; i < database.size(); i++) {
+                    UniversityEntityOperations entity = database.get(i);
+                    // Naive downcasting without instanceof checks in unsafe paths or repetitive type checks 
                          System.out.print(i + ": ");
                          entity.displayBasicInformation();
-                    }
-                 break;
+                }
+                break;
                 
                 case "2":
                     System.out.print("Type (1=Undergrad, 2=Grad, 3=Exchange, 4=TA, 5=Auditor): ");
@@ -599,12 +620,54 @@ public class UniversityLegacySystem {
                         entity.approveClearance();
                     }
                     break;
+           
                     
+                //reads idx and calls database.get(idx) directly instead of using selectEntity()
                 case "7":
                     UniversityEntityOperations target = selectEntity();
-                    if (target != null) {
-                        target.updateSpecialAttribute(scanner);
+                    if (target == null) {
+                        break;
                     }
+    
+                    System.out.println("1. Update Thesis Topic (Grad Only)");
+                    System.out.println("2. Update Visa Status (Exchange Only)");
+                    System.out.println("3. Update Stipend Amount (TA Only)");
+                    String sub = scanner.nextLine();
+    
+
+                    //checks whether target actually is the correct type before downcasting and updating, preventing ClassCastException..
+                    switch (sub) {
+                        case "1":
+                            if (target instanceof GraduateStudent grad) {
+                                System.out.print("New Thesis Topic: ");
+                                grad.thesisTopic = scanner.nextLine();
+                                System.out.println("Updated successfully.");
+                            } else {
+                                System.out.println("[ERROR] The selected record is not a Graduate Student.");
+                            }
+                            break;
+                        case "2":
+                            if (target instanceof InternationalExchangeStudent ex) {
+                                System.out.print("New Visa Status: ");
+                                ex.visaStatus = scanner.nextLine();
+                                System.out.println("Updated successfully.");
+                            } else {
+                                System.out.println("[ERROR] The selected record is not an International Exchange Student.");
+                            }
+                            break;
+                        case "3":
+                            if (target instanceof TeachingAssistant ta) {
+                                System.out.print("New Monthly Stipend: ");
+                                ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
+                                System.out.println("Updated successfully.");
+                            } else {
+                                System.out.println("[ERROR] The selected record is not a Teaching Assistant.");
+                            }
+                            break;
+                        default:
+                            System.out.println("[ERROR] Invalid option.");
+                    }
+
                     break;
                     
                 case "0":
