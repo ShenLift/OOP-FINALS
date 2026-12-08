@@ -331,9 +331,16 @@ class TeachingAssistant implements UniversityEntityOperations {
 
     @Override
     public void updateSpecialAttribute(Scanner scanner) {
-        System.out.print("New Monthly Stipend: ");
-        this.monthlyStipend = Double.parseDouble(scanner.nextLine());
-    System.out.println("Updated successfully.");
+        while (true) {
+            System.out.print("New Monthly Stipend: ");
+            try {
+                this.monthlyStipend = Double.parseDouble(scanner.nextLine().trim());
+                System.out.println("Updated successfully.");
+                break;
+            } catch (NumberFormatException e) {
+                System.out.println("[ERROR] Please enter a valid number.");
+            }
+        }
     }
 
     @Override
@@ -620,54 +627,14 @@ public class UniversityLegacySystem {
                         entity.approveClearance();
                     }
                     break;
-           
+
                     
-                //reads idx and calls database.get(idx) directly instead of using selectEntity()
+
                 case "7":
                     UniversityEntityOperations target = selectEntity();
-                    if (target == null) {
-                        break;
+                    if (target != null) {
+                        target.updateSpecialAttribute(scanner);
                     }
-    
-                    System.out.println("1. Update Thesis Topic (Grad Only)");
-                    System.out.println("2. Update Visa Status (Exchange Only)");
-                    System.out.println("3. Update Stipend Amount (TA Only)");
-                    String sub = scanner.nextLine();
-    
-
-                    //checks whether target actually is the correct type before downcasting and updating, preventing ClassCastException..
-                    switch (sub) {
-                        case "1":
-                            if (target instanceof GraduateStudent grad) {
-                                System.out.print("New Thesis Topic: ");
-                                grad.thesisTopic = scanner.nextLine();
-                                System.out.println("Updated successfully.");
-                            } else {
-                                System.out.println("[ERROR] The selected record is not a Graduate Student.");
-                            }
-                            break;
-                        case "2":
-                            if (target instanceof InternationalExchangeStudent ex) {
-                                System.out.print("New Visa Status: ");
-                                ex.visaStatus = scanner.nextLine();
-                                System.out.println("Updated successfully.");
-                            } else {
-                                System.out.println("[ERROR] The selected record is not an International Exchange Student.");
-                            }
-                            break;
-                        case "3":
-                            if (target instanceof TeachingAssistant ta) {
-                                System.out.print("New Monthly Stipend: ");
-                                ta.monthlyStipend = Double.parseDouble(scanner.nextLine());
-                                System.out.println("Updated successfully.");
-                            } else {
-                                System.out.println("[ERROR] The selected record is not a Teaching Assistant.");
-                            }
-                            break;
-                        default:
-                            System.out.println("[ERROR] Invalid option.");
-                    }
-
                     break;
                     
                 case "0":
