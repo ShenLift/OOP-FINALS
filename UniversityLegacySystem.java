@@ -1,23 +1,55 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-interface UniversityEntityOperations {
+// Base identity & record operations shared by every registered entity
+interface UniversityEntity {
     void registerToSystem();
-    void enrollCourse(String courseCode, int units);
-    void dropCourse(String courseCode);
-    double calculateTuitionOrStipend();
-    void processPayment(double amount);
-    void applyScholarshipOrGrant(double percentage);
+    void displayBasicInformation();
     void issueTranscriptOrRecord();
     void approveClearance();
-    void displayBasicInformation();
-    
+
     default void updateSpecialAttribute(Scanner scanner) {
-    System.out.println("[INFO] No special attributes available for this entity.");
+        System.out.println("[INFO] No special attributes available for this entity.");
     }
 }
 
-class RegularUndergrad implements UniversityEntityOperations {
+// Only for credit-earning students (requires units)
+interface Enrollable {
+    void enrollCourse(String courseCode, int units);
+    void dropCourse(String courseCode);
+}
+
+// Only for non-credit auditors (no fake 'units' parameter!)
+interface Auditable {
+    void auditCourse(String courseCode);
+    void dropAuditedCourse(String courseCode);
+}
+
+// Pure tuition / fee billing & payment (no payroll mixed in)
+interface Billable {
+    double calculateTuition();
+    void processPayment(double amount);
+}
+
+// Percentage-based tuition/fee discount (e.g., 0.20 = 20%)
+interface Discountable {
+    void applyDiscount(double percentage);
+}
+
+// Flat PHP currency research grant (for GraduateStudent)
+interface ResearchGrantEligible {
+    void applyResearchGrant(double flatAmount);
+}
+
+// Payroll stipend (for TeachingAssistant — separated from tuition!)
+interface Salaried {
+    double getMonthlyStipend();
+    void adjustStipend(double percentage);
+}
+
+
+//-------------------------------------------------
+class RegularUndergrad implements UniversityEntity, Enrollable, Billable, Discountable {
     // Exposed public fields (No encapsulation)
     protected String id;
     protected String fullName;
@@ -69,8 +101,9 @@ class RegularUndergrad implements UniversityEntityOperations {
         System.out.println("[WARN] Course not found.");
     }
 
+    //--------------------------------------
     @Override
-    public double calculateTuitionOrStipend() {
+    public double calculateTuition() {
         double ratePerUnit = 1500.0;
         double miscFee = 4500.0;
         double gross = (totalUnits * ratePerUnit) + miscFee;
@@ -88,8 +121,9 @@ class RegularUndergrad implements UniversityEntityOperations {
         System.out.println("[BILLING] Payment of PHP " + amount + " received. Remaining balance: PHP " + balance);
     }
 
+//-------------------------------------
     @Override
-    public void applyScholarshipOrGrant(double percentage) {
+    public void applyDiscount(double percentage) {
         this.discountRate = percentage;
         System.out.println("[GRANT] Applied " + (percentage * 100) + "% discount to " + fullName);
     }
@@ -114,7 +148,8 @@ class RegularUndergrad implements UniversityEntityOperations {
     }
 }
 
-class GraduateStudent implements UniversityEntityOperations {
+//-----------------------------------------
+class GraduateStudent implements UniversityEntity, Enrollable, Billable, ResearchGrantEligible {
     // Exposed public fields duplicated from RegularUndergrad
     protected String id;
     protected String fullName;
@@ -171,8 +206,9 @@ class GraduateStudent implements UniversityEntityOperations {
         }
     }
 
+    //----------------------------------------
     @Override
-    public double calculateTuitionOrStipend() {
+    public double calculateTuition() {
         double ratePerUnit = 2800.0;
         double labAndLibraryFee = 6000.0;
         double gross = (totalUnits * ratePerUnit) + labAndLibraryFee;
@@ -191,8 +227,9 @@ class GraduateStudent implements UniversityEntityOperations {
         System.out.println("[BILLING] Grad payment of PHP " + amount + " received. Remaining: PHP " + balance);
     }
 
+    //------------------------------------------
     @Override
-    public void applyScholarshipOrGrant(double flatAmount) {
+    public void applyResearchGrant(double flatAmount) {
         this.researchGrant = flatAmount;
         System.out.println("[GRANT] Applied research grant of PHP " + flatAmount + " to " + fullName);
     }
@@ -217,7 +254,8 @@ class GraduateStudent implements UniversityEntityOperations {
     }
 }
 
-class InternationalExchangeStudent implements UniversityEntityOperations {
+//----------------------------------------
+class InternationalExchangeStudent implements UniversityEntity, Enrollable, Billable, Discountable {
     protected String id;
     protected String fullName;
     protected String homeUniversity;
@@ -269,8 +307,9 @@ class InternationalExchangeStudent implements UniversityEntityOperations {
         System.out.println("[DROP] Removed " + courseCode + " from exchange record.");
     }
 
+    //---------------------------------------
     @Override
-    public double calculateTuitionOrStipend() {
+    public double calculateTuition() {
         double adminFee = 5000.0;
         double foreignStudentSurcharge = 7500.0;
         balance = adminFee + foreignStudentSurcharge;
@@ -290,8 +329,9 @@ class InternationalExchangeStudent implements UniversityEntityOperations {
         System.out.println("[BILLING] Foreign wire/cash payment of PHP " + amount + ". Remaining: PHP " + balance);
     }
 
+    //----------------------------------------
     @Override
-    public void applyScholarshipOrGrant(double percentage) {
+    public void applyDiscount(double percentage) {
         balance -= (7500.0 * percentage);
         System.out.println("[GRANT] Applied partner MOU discount to surcharge.");
     }
@@ -313,7 +353,8 @@ class InternationalExchangeStudent implements UniversityEntityOperations {
     }
 }
 
-class TeachingAssistant implements UniversityEntityOperations {
+//----------------------------------
+class TeachingAssistant implements UniversityEntity, Enrollable, Billable, Salaried {
     protected String id;
     protected String fullName;
     protected String assignedCourse;
@@ -367,10 +408,10 @@ class TeachingAssistant implements UniversityEntityOperations {
         System.out.println("[DROP] TA dropped " + courseCode);
     }
 
+    //---------------------------------------
     @Override
-    public double calculateTuitionOrStipend() {
-        double grossTuition = (units * 2800.0) + 6000.0;
-        tuitionBalance = grossTuition - monthlyStipend;
+    public double calculateTuition() {
+        tuitionBalance = (units * 2800.0) + 6000.0;
         return tuitionBalance;
     }
 
@@ -387,16 +428,23 @@ class TeachingAssistant implements UniversityEntityOperations {
         System.out.println("[BILLING] TA Ledger adjusted by PHP " + amount + ". Net Balance: PHP " + tuitionBalance);
     }
 
+    //-------------------------------------
     @Override
-    public void applyScholarshipOrGrant(double percentage) {
+    public double getMonthlyStipend() {
+        return monthlyStipend;
+    }
+    //-----------------------------------------
+    @Override
+    public void adjustStipend(double percentage) {
         monthlyStipend += (monthlyStipend * percentage);
         System.out.println("[PAYROLL] Increased TA stipend to PHP " + monthlyStipend);
     }
 
+    // -----------------------------------------------
     @Override
     public void issueTranscriptOrRecord() {
         System.out.println("=== TA RECORD: " + fullName + " (Assisting: " + assignedCourse + ") ===");
-        System.out.println("Enrolled: " + enrolledCourses + " | Net Ledger: PHP " + tuitionBalance);
+        System.out.println("Enrolled: " + enrolledCourses + " | Tuition Due: PHP " + tuitionBalance + " | Monthly Stipend: PHP " + monthlyStipend);
     }
 
     @Override
@@ -410,7 +458,8 @@ class TeachingAssistant implements UniversityEntityOperations {
     }
 }
 
-class ExternalAuditor implements UniversityEntityOperations {
+//-------------------------------------------
+class ExternalAuditor implements UniversityEntity, Auditable, Billable, Discountable {
     protected String id;
     protected String fullName;
     protected String organization;
@@ -434,20 +483,23 @@ class ExternalAuditor implements UniversityEntityOperations {
         System.out.println("[REG] External Auditor " + fullName + " from " + organization);
     }
 
+    //------------------------------------------
     @Override
-    public void enrollCourse(String courseCode, int units) {
+    public void auditCourse(String courseCode) {
         auditedCourses.add(courseCode + " [AUDIT]");
         System.out.println("[AUDIT] Added " + courseCode + " to audit list.");
     }
 
+    //---------------------------------------------------
     @Override
-    public void dropCourse(String courseCode) {
+    public void dropAuditedCourse(String courseCode) {
         auditedCourses.removeIf(c -> c.startsWith(courseCode));
         System.out.println("[AUDIT] Removed " + courseCode);
     }
 
+    //------------------------------------------
     @Override
-    public double calculateTuitionOrStipend() {
+    public double calculateTuition() {
         flatFeeBalance = auditedCourses.size() * 2000.0;
         return flatFeeBalance;
     }
@@ -464,8 +516,9 @@ class ExternalAuditor implements UniversityEntityOperations {
         System.out.println("[BILLING] Audit fee paid: PHP " + amount + ". Remaining: PHP " + flatFeeBalance);
     }
 
+    //---------------------------------------
     @Override
-    public void applyScholarshipOrGrant(double percentage) {
+    public void applyDiscount(double percentage) {
         flatFeeBalance -= (flatFeeBalance * percentage);
         System.out.println("[BILLING] Corporate partner discount applied.");
     }
@@ -484,7 +537,8 @@ class ExternalAuditor implements UniversityEntityOperations {
 
 public class UniversityLegacySystem {
 
-    public static ArrayList<UniversityEntityOperations> database = new ArrayList<>();
+    //------------------------------------------------
+    public static ArrayList<UniversityEntity> database = new ArrayList<>();
     public static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -517,7 +571,8 @@ public class UniversityLegacySystem {
             switch(choice) {
                 case "1":
                 for (int i = 0; i < database.size(); i++) {
-                    UniversityEntityOperations entity = database.get(i);
+                   //------------------------------------
+                    UniversityEntity entity = database.get(i);
                     // Naive downcasting without instanceof checks in unsafe paths or repetitive type checks 
                          System.out.print(i + ": ");
                          entity.displayBasicInformation();
@@ -580,43 +635,61 @@ public class UniversityLegacySystem {
                     }
                     break;
                     
+                    //----------------------------------
                 case "3":
-                    UniversityEntityOperations entity = selectEntity();
-                    if (entity != null) {
+                    UniversityEntity entity = selectEntity();
+                    if (entity instanceof Enrollable enrollable) {
                         System.out.print("Course Code (e.g., IT202): ");
                         String code = scanner.nextLine();
                         System.out.print("Units: ");
                         int units = Integer.parseInt(scanner.nextLine());
-                        entity.enrollCourse(code, units);
+                        enrollable.enrollCourse(code, units);
+                    } else if (entity instanceof Auditable auditable) {
+                        System.out.print("Course Code to Audit (e.g., IT202): ");
+                        String code = scanner.nextLine();
+                        auditable.auditCourse(code);
                     }
                     break;
-                    
+                   
+                //---------------------------------------------------
                 case "4":
-                    entity = selectEntity(); //removed data type
+                    entity = selectEntity();
                     if (entity != null) {
-                        double initialDue = entity.calculateTuitionOrStipend();
-                        System.out.println("[ASSESSMENT] Initial Computed Amount: PHP " + initialDue);
-                        System.out.print("Apply Grant/Discount? (y/n): ");
+                        if (entity instanceof Billable billable) {
+                            System.out.println("[ASSESSMENT] Initial Tuition/Fee: PHP " + billable.calculateTuition());
+                        }
+                        if (entity instanceof Salaried salaried) {
+                            System.out.println("[PAYROLL] Current Monthly Stipend: PHP " + salaried.getMonthlyStipend());
+                        }
+                        System.out.print("Apply Grant / Discount / Stipend Raise? (y/n): ");
                         if (scanner.nextLine().equalsIgnoreCase("y")) {
-                            // Inconsistent parameter behavior exposed to caller!
-                            if (entity instanceof GraduateStudent) {
+                            if (entity instanceof ResearchGrantEligible grantRecipient) {
                                 System.out.print("Enter flat research grant in PHP: ");
-                            } else {
+                                double val = Double.parseDouble(scanner.nextLine());
+                                grantRecipient.applyResearchGrant(val);
+                            } else if (entity instanceof Discountable discountable) {
                                 System.out.print("Enter discount rate (e.g., 0.20 for 20%): ");
+                                double val = Double.parseDouble(scanner.nextLine());
+                                discountable.applyDiscount(val);
+                            } else if (entity instanceof Salaried salaried) {
+                                System.out.print("Enter stipend raise rate (e.g., 0.10 for 10%): ");
+                                double val = Double.parseDouble(scanner.nextLine());
+                                salaried.adjustStipend(val);
                             }
-                            double val = Double.parseDouble(scanner.nextLine());
-                            entity.applyScholarshipOrGrant(val);
-                            System.out.println("[ASSESSMENT] Updated Amount: PHP " + entity.calculateTuitionOrStipend());
+                            if (entity instanceof Billable billable) {
+                                System.out.println("[ASSESSMENT] Updated Tuition/Fee: PHP " + billable.calculateTuition());
+                            }
                         }
                     }
                     break;
-                    
+                
+                //-------------------------------------------
                 case "5":
-                    entity = selectEntity(); //removed data type bc repeptetive
-                    if (entity != null) {
+                    entity = selectEntity();
+                    if (entity instanceof Billable billable) {
                         System.out.print("Enter Payment Amount (PHP): ");
                         double amt = Double.parseDouble(scanner.nextLine());
-                        entity.processPayment(amt);
+                        billable.processPayment(amt);
                     }
                     break;
                     
@@ -630,8 +703,9 @@ public class UniversityLegacySystem {
 
                     
 
+                //-------------------------------------------------
                 case "7":
-                    UniversityEntityOperations target = selectEntity();
+                    UniversityEntity target = selectEntity();
                     if (target != null) {
                         target.updateSpecialAttribute(scanner);
                     }
@@ -650,7 +724,8 @@ public class UniversityLegacySystem {
         scanner.close();
     }
 
-    public static UniversityEntityOperations selectEntity() {
+    //--------------------------------------------
+    public static UniversityEntity selectEntity() {
         System.out.print("Enter Record Index (0 to " + (database.size() - 1) + "): ");
         int idx = Integer.parseInt(scanner.nextLine());
         if (idx < 0 || idx >= database.size()) {
