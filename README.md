@@ -33,7 +33,6 @@ Code Ray Tracing
    ```
 2. **Inspect the code:** Open `UniversityLegacySystem.java`—start at the top for the 7 capability interfaces, scroll down for the 5 entity classes, and check `main()` at the bottom for the menu controller.
 3. **Compile and run:**
-   *(Note: remove the stray `w` after the final `}` on line 737 of `UniversityLegacySystem.java` before compiling.)*
    ```bash
    javac UniversityLegacySystem.java
    java UniversityLegacySystem
